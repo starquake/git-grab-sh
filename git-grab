@@ -1,0 +1,23 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+url="$1"
+
+# Bare "host/owner/repo" gets https:// in front
+if [[ "$url" != *://* && "$url" != *@* ]]; then
+  url="https://$url"
+fi
+
+dest="${url#*://}"     # drop the scheme
+dest="${dest#*@}"      # drop "git@"
+dest="${dest/://}"     # git@host:owner/repo -> host/owner/repo
+dest="${dest%.git}"    # drop trailing .git
+dest="$HOME/src/$dest"
+
+# Clone unless it's already there
+if [[ ! -d "$dest" ]]; then
+  git clone "$url" "$dest" >&2
+fi
+
+# The only thing on stdout: where the repo lives
+echo "$dest"
