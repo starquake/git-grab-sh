@@ -10,7 +10,16 @@ fi
 
 dest="${url#*://}"     # drop the scheme
 dest="${dest#*@}"      # drop "git@"
-dest="${dest/://}"     # git@host:owner/repo -> host/owner/repo
+
+if [[ "$url" == *://* ]]; then
+  # scheme://host:port/owner/repo -> host/owner/repo
+  host="${dest%%/*}"
+  dest="${host%:*}/${dest#*/}"
+else
+  # git@host:owner/repo -> host/owner/repo
+  dest="${dest/://}"
+fi
+
 dest="${dest%.git}"    # drop trailing .git
 dest="$HOME/src/$dest"
 
